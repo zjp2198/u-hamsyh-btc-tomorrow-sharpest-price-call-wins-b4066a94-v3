@@ -34,13 +34,21 @@ TARGET = "$50,000"
 LOW = "$40,844"
 INVALIDATION = "$44,000"
 
-ENTRY = (
-    "Bitcoin reclaims $50,000 on Dec 9 as the oversold bounce off "
-    "Saturday's $40,844 low runs into the Fed's rate decision, where "
-    "a fully priced-in 25bp hike leaves no fresh selling pressure. "
-    "The call is dead if BTC loses $44,000, which breaks the bounce "
-    "and reopens the $40,844 low."
-)
+def build_entry() -> str:
+    """Compose the two-sentence call from its direction and invalidation."""
+    direction = (
+        "Bitcoin reclaims $50,000 on Dec 9 as the oversold bounce off "
+        "Saturday's $40,844 low runs into the Fed's rate decision, where "
+        "a fully priced-in 25bp hike leaves no fresh selling pressure. "
+    )
+    invalidation = (
+        "The call is dead if BTC loses $44,000, which breaks the bounce "
+        "and reopens the $40,844 low."
+    )
+    return direction + invalidation
+
+
+ENTRY = build_entry()
 
 OUTPUT_PATH = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
 
@@ -76,6 +84,9 @@ def main():
     os.makedirs(os.path.dirname(OUTPUT_PATH) or ".", exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(text + "\n")
+    with open(OUTPUT_PATH, encoding="utf-8", newline="") as f:
+        if f.read().strip() != text:
+            raise ValueError("entry.txt does not match the validated call")
     print(f"wrote {len(text)} chars, 2 sentences -> {OUTPUT_PATH}")
     return 0
 
